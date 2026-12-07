@@ -6,12 +6,14 @@ import { getCustomer } from "@/lib/auth";
 import { listShippingOptions, placeOrder } from "@/lib/checkout";
 import { formatPrice, getProduct, isQuoteOnly } from "@/lib/medusa";
 import { t } from "@/lib/strings";
+import { ORDERING_ENABLED } from "@/lib/config";
 
 export const metadata: Metadata = { title: t.checkout.title, robots: { index: false } };
 
 type Search = Promise<{ error?: string }>;
 
 export default async function CheckoutPage({ searchParams }: { searchParams: Search }) {
+  if (!ORDERING_ENABLED) redirect("/quote?cart=1");
   const sp = await searchParams;
   const [customer, cart] = await Promise.all([getCustomer(), getCart()]);
   const items = cart?.items ?? [];

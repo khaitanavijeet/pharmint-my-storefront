@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { medusa, getProduct, isQuoteOnly } from "./medusa";
 import { getCart } from "./cart";
-import { getCustomer, getToken } from "./auth";
+import { getCustomer, getToken, isApproved } from "./auth";
+import { ORDERING_ENABLED } from "./config";
 
 const CART_COOKIE = "pharmint_cart_id";
 const COUNTRY = "my";
@@ -87,7 +88,9 @@ function text(formData: FormData, key: string, max = 200): string {
 
 export async function placeOrder(formData: FormData): Promise<void> {
   const [customer, token, cart] = await Promise.all([getCustomer(), getToken(), getCart()]);
+  if (!ORDERING_ENABLED) redirect("/quote?cart=1");
   if (!customer || !token) redirect("/account?next=/checkout");
+  if (!(await isApproved(customer))) redirect("/account?pending=1");
   if (!cart || !(cart.items ?? []).length) redirect("/cart");
   if (await cartHasQuoteOnly((cart.items ?? []).map((i) => i.product_handle))) redirect("/quote?cart=1");
 
@@ -145,6 +148,7 @@ export async function placeOrder(formData: FormData): Promise<void> {
 export async function requestQuote(): Promise<void> {
   const [customer, token, cart] = await Promise.all([getCustomer(), getToken(), getCart()]);
   if (!customer || !token) redirect("/account?next=/quote?cart=1");
+  if (!(await isApproved(customer))) redirect("/account?pending=1");
   if (!cart || !(cart.items ?? []).length) redirect("/cart");
 
   let ok = false;

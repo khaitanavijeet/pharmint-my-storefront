@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { medusa, getProduct, isQuoteOnly, REGION_ID } from "./medusa";
+import { ORDERING_ENABLED } from "./config";
 
 const COOKIE = "pharmint_cart_id";
 
@@ -66,7 +67,9 @@ export async function addToCart(formData: FormData): Promise<void> {
   const product = await getProduct(handle);
   const variant = product?.variants?.[0];
   if (!product || !variant) redirect("/store");
-  if (isQuoteOnly(product)) redirect(`/quote?product=${encodeURIComponent(product.handle)}`);
+  // With ordering on, quote-only products cannot go in the cart. With it off, the cart is
+  // only a list for a quote request, so anything can be added.
+  if (ORDERING_ENABLED && isQuoteOnly(product)) redirect(`/quote?product=${encodeURIComponent(product.handle)}`);
 
   const add = async (cartId: string) =>
     medusa(`/store/carts/${cartId}/line-items`, {

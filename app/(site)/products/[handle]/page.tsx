@@ -8,6 +8,7 @@ import { ProductGrid } from "@/components/ProductGrid";
 import { t } from "@/lib/strings";
 import oldHandles from "@/lib/old-product-handles.json";
 import { DoseArt, hasRealPhoto } from "@/components/DoseArt";
+import { ORDERING_ENABLED } from "@/lib/config";
 
 // The previous site used addresses like /products/product-1739201. Send those to the new address.
 function newHandleFor(handle: string): string | undefined {
@@ -75,29 +76,30 @@ export default async function ProductPage({ params }: { params: Params }) {
 
           <div className="buy">
             {quoteOnly ? (
-              <>
-                <p className="notice">{t.product.quoteOnlyNote}</p>
-                <Link className="btn" href={`/quote?product=${encodeURIComponent(product.handle)}`}>
+              <p className="notice">{t.product.quoteOnlyNote}</p>
+            ) : (
+              <div className="price">
+                {price || t.product.priceOnRequest} {price ? <span className="muted" style={{ fontSize: 14 }}>{t.product.each}</span> : null}
+              </div>
+            )}
+            {!ORDERING_ENABLED && !quoteOnly && price ? <p className="muted small">{t.product.indicative}</p> : null}
+
+            {ORDERING_ENABLED && quoteOnly ? (
+              <Link className="btn" href={`/quote?product=${encodeURIComponent(product.handle)}`}>
+                {t.product.requestQuote}
+              </Link>
+            ) : (
+              <form action={addToCart}>
+                <input type="hidden" name="handle" value={product.handle} />
+                <label className="qty">
+                  <span>{t.product.quantity}</span>
+                  <input type="number" name="quantity" min={1} max={9999} defaultValue={1} />
+                </label>
+                <button type="submit">{ORDERING_ENABLED ? t.product.addToCart : t.product.addToQuote}</button>{" "}
+                <Link className="btn secondary" href={`/quote?product=${encodeURIComponent(product.handle)}`}>
                   {t.product.requestQuote}
                 </Link>
-              </>
-            ) : (
-              <>
-                <div className="price">
-                  {price || t.product.priceOnRequest} {price ? <span className="muted" style={{ fontSize: 14 }}>{t.product.each}</span> : null}
-                </div>
-                <form action={addToCart}>
-                  <input type="hidden" name="handle" value={product.handle} />
-                  <label className="qty">
-                    <span>{t.product.quantity}</span>
-                    <input type="number" name="quantity" min={1} max={9999} defaultValue={1} />
-                  </label>
-                  <button type="submit">{t.product.addToCart}</button>{" "}
-                  <Link className="btn secondary" href={`/quote?product=${encodeURIComponent(product.handle)}`}>
-                    {t.product.requestQuote}
-                  </Link>
-                </form>
-              </>
+              </form>
             )}
           </div>
 

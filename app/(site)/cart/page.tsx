@@ -2,10 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCart, removeItem, updateItem } from "@/lib/cart";
 import { formatPrice } from "@/lib/medusa";
+import { ORDERING_ENABLED } from "@/lib/config";
 import { t } from "@/lib/strings";
 
-export const metadata: Metadata = { title: t.cart.title, robots: { index: false } };
+const TITLE = ORDERING_ENABLED ? t.cart.title : t.cart.quoteListTitle;
 
+export const metadata: Metadata = { title: TITLE, robots: { index: false } };
+
+// With ordering off this page is a list for a quote request: no prices or totals are
+// shown, because the final price comes back in the quote.
 export default async function CartPage() {
   const cart = await getCart();
   const items = cart?.items ?? [];
@@ -15,11 +20,11 @@ export default async function CartPage() {
 
   return (
     <div className="cart">
-      <h1>{t.cart.title}</h1>
+      <h1>{TITLE}</h1>
 
       {!items.length ? (
         <>
-          <p className="muted">{t.cart.empty}</p>
+          <p className="muted">{ORDERING_ENABLED ? t.cart.empty : t.cart.quoteListEmpty}</p>
           <Link className="btn" href="/store">{t.cart.continue}</Link>
         </>
       ) : (
@@ -29,8 +34,8 @@ export default async function CartPage() {
               <tr>
                 <th>{t.cart.item}</th>
                 <th>{t.cart.quantity}</th>
-                <th className="num">{t.cart.price}</th>
-                <th className="num">{t.cart.total}</th>
+                {ORDERING_ENABLED ? <th className="num">{t.cart.price}</th> : null}
+                {ORDERING_ENABLED ? <th className="num">{t.cart.total}</th> : null}
               </tr>
             </thead>
             <tbody>
@@ -56,21 +61,33 @@ export default async function CartPage() {
                       </form>
                     </div>
                   </td>
-                  <td className="num">{money(item.unit_price)}</td>
-                  <td className="num">{money(item.unit_price * item.quantity)}</td>
+                  {ORDERING_ENABLED ? <td className="num">{money(item.unit_price)}</td> : null}
+                  {ORDERING_ENABLED ? <td className="num">{money(item.unit_price * item.quantity)}</td> : null}
                 </tr>
               ))}
             </tbody>
           </table>
 
-          <div className="summary">
-            <span>{t.cart.subtotal}</span>
-            <span>{money(subtotal)}</span>
-          </div>
+          {ORDERING_ENABLED ? (
+            <div className="summary">
+              <span>{t.cart.subtotal}</span>
+              <span>{money(subtotal)}</span>
+            </div>
+          ) : null}
 
-          <Link className="btn" href="/checkout">{t.checkout.go}</Link>{" "}
-          <Link className="btn secondary" href="/quote?cart=1">{t.cart.requestQuote}</Link>{" "}
-          <Link className="btn secondary" href="/store">{t.cart.continue}</Link>
+          <p style={{ marginTop: 20 }}>
+            {ORDERING_ENABLED ? (
+              <>
+                <Link className="btn" href="/checkout">{t.checkout.go}</Link>{" "}
+                <Link className="btn secondary" href="/quote?cart=1">{t.cart.requestQuote}</Link>{" "}
+              </>
+            ) : (
+              <>
+                <Link className="btn" href="/quote?cart=1">{t.cart.quoteListCta}</Link>{" "}
+              </>
+            )}
+            <Link className="btn secondary" href="/store">{t.cart.continue}</Link>
+          </p>
         </>
       )}
     </div>

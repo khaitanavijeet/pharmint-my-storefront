@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCustomer, login, logout, register } from "@/lib/auth";
+import { getCustomer, isApproved, login, logout, register } from "@/lib/auth";
+import { BUSINESS_TYPES } from "@/lib/config";
 import { listOrders, listQuotes } from "@/lib/checkout";
 import { formatPrice } from "@/lib/medusa";
 import { t } from "@/lib/strings";
 
 export const metadata: Metadata = { title: t.nav.account, robots: { index: false } };
 
-type Search = Promise<{ mode?: string; error?: string; next?: string; welcome?: string; quote?: string; reset?: string }>;
+type Search = Promise<{ mode?: string; error?: string; next?: string; welcome?: string; quote?: string; reset?: string; pending?: string }>;
 
 function formatDate(value?: string): string {
   if (!value) return "";
@@ -34,7 +35,18 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
 
         {registering ? (
           <form action={register} className="form">
+            <p className="muted">{a.businessOnly}</p>
             <label>{a.company}<input name="company_name" required maxLength={120} autoComplete="organization" /></label>
+            <label>{a.regNo}<input name="business_reg_no" required maxLength={40} /></label>
+            <label>
+              {a.businessType}
+              <select name="business_type" required defaultValue="">
+                <option value="" disabled>-</option>
+                {BUSINESS_TYPES.map((b) => (
+                  <option key={b.value} value={b.value}>{b.label}</option>
+                ))}
+              </select>
+            </label>
             <label>{a.firstName}<input name="first_name" required maxLength={80} autoComplete="given-name" /></label>
             <label>{a.lastName}<input name="last_name" maxLength={80} autoComplete="family-name" /></label>
             <label>{a.phone}<input name="phone" type="tel" maxLength={40} autoComplete="tel" /></label>
@@ -61,12 +73,15 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
     );
   }
 
-  const [orders, quotes] = await Promise.all([listOrders(), listQuotes()]);
+  const [orders, quotes, approved] = await Promise.all([listOrders(), listQuotes(), isApproved(customer)]);
+  const meta = (customer.metadata ?? {}) as Record<string, unknown>;
+  const businessType = BUSINESS_TYPES.find((b) => b.value === meta.business_type)?.label;
 
   return (
     <>
       <h1>{a.title}</h1>
       {sp.welcome ? <p className="notice">{a.welcome}</p> : null}
+      {!approved ? <p className="notice" role="status">{a.pending}</p> : null}
       {sp.quote === "sent" ? <p className="notice">{a.quoteSent}</p> : null}
 
       <section className="section">
@@ -76,6 +91,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
           {[customer.first_name, customer.last_name].filter(Boolean).join(" ")}<br />
           {customer.email}
           {customer.phone ? <><br />{customer.phone}</> : null}
+          {meta.business_reg_no ? <><br />{a.regNo}: {String(meta.business_reg_no)}</> : null}
+          {businessType ? <><br />{a.businessType}: {businessType}</> : null}
+          {approved ? <><br /><span className="accent">{a.approved}</span></> : null}
         </p>
         <form action={logout}>
           <button type="submit" className="secondary">{a.signOut}</button>

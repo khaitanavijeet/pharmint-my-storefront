@@ -2,6 +2,7 @@ import Link from "next/link";
 import { listCategories, listCollections } from "@/lib/medusa";
 import { cartCount } from "@/lib/cart";
 import { t } from "@/lib/strings";
+import { ORDERING_ENABLED } from "@/lib/config";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [categories, collections, count] = await Promise.all([
@@ -32,7 +33,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             </form>
             <Link href="/account">{t.nav.account}</Link>
             <Link href="/cart">
-              {t.nav.cart} ({count})
+              {ORDERING_ENABLED ? t.nav.cart : t.cart.quoteListNav} ({count})
             </Link>
           </div>
         </div>

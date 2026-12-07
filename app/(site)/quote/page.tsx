@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getProduct } from "@/lib/medusa";
 import { getCart } from "@/lib/cart";
-import { getCustomer } from "@/lib/auth";
+import { getCustomer, isApproved } from "@/lib/auth";
 import { requestQuote } from "@/lib/checkout";
 import { t } from "@/lib/strings";
 
@@ -16,6 +16,7 @@ export default async function QuotePage({ searchParams }: { searchParams: Search
   const sp = await searchParams;
   const to = process.env.QUOTE_EMAIL ?? "info@pharmint.my";
   const customer = await getCustomer();
+  const approved = await isApproved(customer);
   const fromCart = Boolean(sp.cart) && !sp.product;
 
   let names: string[] = [];
@@ -44,7 +45,8 @@ export default async function QuotePage({ searchParams }: { searchParams: Search
         </div>
       ) : null}
       {sp.error ? <p className="notice" role="alert">{t.quoteExtra.failed}</p> : null}
-      {fromCart && names.length && customer && !sp.error ? (
+      {fromCart && names.length && customer && !approved ? <p className="notice" role="status">{t.account.pending}</p> : null}
+      {fromCart && names.length && customer && approved && !sp.error ? (
         <form action={requestQuote} style={{ marginBottom: 12 }}>
           <button type="submit">{t.quoteExtra.send}</button>
         </form>
@@ -54,7 +56,7 @@ export default async function QuotePage({ searchParams }: { searchParams: Search
           <Link className="btn" href="/account?next=/quote?cart=1">{t.quoteExtra.signInToSend}</Link>
         </p>
       ) : null}
-      <a className={fromCart && names.length && !sp.error ? "btn secondary" : "btn"} href={mailto}>{t.quote.emailCta}</a>{" "}
+      <a className={fromCart && names.length && !sp.error && (!customer || approved) ? "btn secondary" : "btn"} href={mailto}>{t.quote.emailCta}</a>{" "}
       <Link className="btn secondary" href="/store">{t.cart.continue}</Link>
       <p className="muted" style={{ marginTop: 16 }}>
         <a href={`mailto:${to}`}>{to}</a>

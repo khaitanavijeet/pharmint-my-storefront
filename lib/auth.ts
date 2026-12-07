@@ -15,7 +15,18 @@ export type Customer = {
   last_name?: string | null;
   company_name?: string | null;
   phone?: string | null;
+  metadata?: Record<string, unknown> | null;
 };
+
+
+// Approval is recorded by Pharmint staff on the customer in the Medusa admin
+// (Metadata: approved = true). It gates quote requests and ordering on this site.
+// Note: the backend lets a signed-in customer edit their own metadata through its API,
+// so treat this as a workflow check, not a security boundary; staff still review every request.
+export async function isApproved(customer: Customer | null): Promise<boolean> {
+  const flag = customer?.metadata?.approved;
+  return flag === true || flag === "true";
+}
 
 export async function getToken(): Promise<string | undefined> {
   return (await cookies()).get(TOKEN_COOKIE)?.value;
@@ -95,7 +106,14 @@ export async function register(formData: FormData): Promise<void> {
     company_name: text(formData, "company_name", 120),
     phone: text(formData, "phone", 40),
   };
-  if (!email || !profile.first_name || !profile.company_name) redirect("/account?mode=register&error=missing");
+  const business = {
+    business_reg_no: text(formData, "business_reg_no", 40),
+    business_type: text(formData, "business_type", 40),
+    approved: false,
+  };
+  if (!email || !profile.first_name || !profile.company_name || !business.business_reg_no || !business.business_type) {
+    redirect("/account?mode=register&error=missing");
+  }
   if (password.length < 8) redirect("/account?mode=register&error=password");
 
   let token = "";
@@ -115,6 +133,12 @@ export async function register(formData: FormData): Promise<void> {
     token = res.token;
   } catch {
     redirect("/account?mode=register&error=register");
+  }
+  try {
+    // Kept separate so a registration still succeeds if the backend refuses the extra details.
+    await medusa("/store/customers/me", { method: "POST", token, body: { metadata: business } });
+  } catch (e) {
+    console.error("saving business details failed", e);
   }
   await saveToken(token);
   await claimCart(token);

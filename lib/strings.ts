@@ -55,6 +55,8 @@ export const t = {
     related: "Produk berkaitan",
     notFound: "Produk tidak ditemui",
     priceOnRequest: "Harga atas permintaan",
+    addToQuote: "Tambah ke Senarai Sebut Harga",
+    indicative: "Harga indikatif. Harga akhir disahkan dalam sebut harga.",
   },
 
   cart: {
@@ -69,6 +71,10 @@ export const t = {
     update: "Kemas kini",
     continue: "Teruskan membeli-belah",
     requestQuote: "Minta sebut harga untuk troli ini",
+    quoteListTitle: "Senarai Sebut Harga",
+    quoteListEmpty: "Senarai sebut harga anda kosong.",
+    quoteListNav: "Sebut Harga",
+    quoteListCta: "Minta sebut harga untuk senarai ini",
     checkoutSoon: "Pembayaran dalam talian akan tersedia tidak lama lagi. Buat masa ini, minta sebut harga dan pasukan kami akan menghubungi anda.",
   },
 
@@ -94,6 +100,11 @@ export const t = {
     lastName: "Nama akhir",
     company: "Nama syarikat",
     phone: "Nombor telefon",
+    regNo: "Nombor pendaftaran perniagaan (SSM)",
+    businessType: "Jenis perniagaan",
+    businessOnly: "Pharmint hanya untuk perniagaan kesihatan. Akaun baharu disemak oleh pasukan kami sebelum diaktifkan.",
+    pending: "Akaun anda sedang disemak. Kami akan menghubungi anda sebaik sahaja ia diaktifkan. Sementara itu, anda masih boleh menghantar permintaan melalui e-mel.",
+    approved: "Akaun disahkan",
     noAccount: "Belum ada akaun?",
     haveAccount: "Sudah ada akaun?",
     welcome: "Akaun anda telah dibuat. Selamat datang ke Pharmint.",
