@@ -16,7 +16,7 @@ export type CartItem = {
   quantity: number;
   unit_price: number;
 };
-export type Cart = { id: string; currency_code: string; items?: CartItem[] };
+export type Cart = { id: string; currency_code: string; completed_at?: string | null; items?: CartItem[] };
 
 async function cartId(): Promise<string | undefined> {
   return (await cookies()).get(COOKIE)?.value;
@@ -27,7 +27,8 @@ export async function getCart(): Promise<Cart | null> {
   if (!id) return null;
   try {
     const { cart } = await medusa<{ cart: Cart }>(`/store/carts/${id}`, { cache: "no-store" });
-    return cart;
+    // A cart that has become an order can no longer be changed: treat it as gone.
+    return cart.completed_at ? null : cart;
   } catch {
     // The cart was completed or no longer exists: start fresh next time.
     return null;
@@ -39,8 +40,8 @@ export async function cartCount(): Promise<number> {
   return (cart?.items ?? []).reduce((n, i) => n + i.quantity, 0);
 }
 
-async function ensureCart(): Promise<string> {
-  const existing = await getCart();
+async function ensureCart(fresh = false): Promise<string> {
+  const existing = fresh ? null : await getCart();
   if (existing) return existing.id;
   const { cart } = await medusa<{ cart: Cart }>(`/store/carts`, {
     method: "POST",
@@ -67,12 +68,18 @@ export async function addToCart(formData: FormData): Promise<void> {
   if (!product || !variant) redirect("/my/store");
   if (isQuoteOnly(product)) redirect(`/my/quote?product=${encodeURIComponent(product.handle)}`);
 
-  const id = await ensureCart();
-  await medusa(`/store/carts/${id}/line-items`, {
-    method: "POST",
-    body: { variant_id: variant.id, quantity },
-    cache: "no-store",
-  });
+  const add = async (cartId: string) =>
+    medusa(`/store/carts/${cartId}/line-items`, {
+      method: "POST",
+      body: { variant_id: variant.id, quantity },
+      cache: "no-store",
+    });
+  try {
+    await add(await ensureCart());
+  } catch {
+    // The stored cart could not take the item (for example it was already ordered): start a new one.
+    await add(await ensureCart(true));
+  }
   revalidatePath("/my", "layout");
   redirect("/my/cart");
 }

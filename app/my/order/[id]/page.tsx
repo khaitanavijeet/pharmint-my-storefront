@@ -47,7 +47,7 @@ export default async function OrderPage({ params, searchParams }: { params: Para
 
       <div className="totals">
         <div><span>{t.cart.subtotal}</span><span>{money(order.item_subtotal)}</span></div>
-        <div><span>{c.shipping}</span><span>{money(order.shipping_total)}</span></div>
+        <div><span>{c.shipping}</span><span>{money(order.shipping_subtotal ?? order.shipping_total)}</span></div>
         <div><span>{c.tax}</span><span>{money(order.tax_total)}</span></div>
         <div className="grand"><span>{t.cart.total}</span><span>{money(order.total)}</span></div>
       </div>

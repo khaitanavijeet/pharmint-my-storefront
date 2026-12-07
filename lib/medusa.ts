@@ -29,7 +29,7 @@ export type Product = {
 export type Category = { id: string; name: string; handle: string; description?: string };
 export type Collection = { id: string; title: string; handle: string };
 
-type FetchOptions = { method?: string; body?: unknown; revalidate?: number | false; cache?: RequestCache; token?: string };
+type FetchOptions = { method?: string; body?: unknown; revalidate?: number | false; cache?: RequestCache; token?: string; timeoutMs?: number };
 
 export class MedusaError extends Error {
   constructor(public status: number, message: string) {
@@ -52,6 +52,8 @@ export async function medusa<T>(path: string, opts: FetchOptions = {}): Promise<
   else if (opts.cache) init.cache = opts.cache;
   else init.next = { revalidate: opts.revalidate ?? 60 };
 
+  // Never let a slow backend call hold a page or a form open indefinitely.
+  init.signal = AbortSignal.timeout(opts.timeoutMs ?? 20000);
   const res = await fetch(`${BACKEND}${path}`, init);
   if (!res.ok) {
     const text = await res.text().catch(() => "");

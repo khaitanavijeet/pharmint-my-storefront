@@ -23,6 +23,7 @@ export type Order = {
   total?: number;
   item_subtotal?: number;
   shipping_total?: number;
+  shipping_subtotal?: number;
   tax_total?: number;
   items?: { id: string; title?: string; product_title?: string; quantity: number; unit_price: number }[];
 };
@@ -148,7 +149,7 @@ export async function requestQuote(): Promise<void> {
 
   let ok = false;
   try {
-    await medusa("/store/quotes", { method: "POST", token, body: { cart_id: cart.id } });
+    await medusa("/store/quotes", { method: "POST", token, body: { cart_id: cart.id }, timeoutMs: 12000 });
     ok = true;
   } catch (e) {
     console.error("requestQuote failed", e);
