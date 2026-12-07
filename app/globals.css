@@ -172,6 +172,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .dose-art.compact svg { width: 60%; }
 .card .thumb.art, .product .media.art { background: radial-gradient(120% 90% at 50% 0%, rgba(209, 70, 39, 0.18), transparent 70%), #111113; padding: 0; }
 .product .media.art { aspect-ratio: 1 / 1; display: flex; }
+.product .media.art .dose-art { gap: 18px; font-size: 13px; }
+.product .media.art .dose-art svg { width: 44%; max-width: 280px; stroke-width: 2; }
 
 /* Footer */
 .footer { border-top: 1px solid var(--line); padding: 32px 0; font-size: 14px; color: var(--muted); }
