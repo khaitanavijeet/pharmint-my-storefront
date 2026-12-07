@@ -1,16 +1,25 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { formatPrice, getProduct, isQuoteOnly, listProducts, productPrice } from "@/lib/medusa";
 import { addToCart } from "@/lib/cart";
 import { ProductGrid } from "@/components/ProductGrid";
 import { t } from "@/lib/strings";
+import oldHandles from "@/lib/old-product-handles.json";
+
+// The previous site used addresses like /products/product-1739201. Send those to the new address.
+function newHandleFor(handle: string): string | undefined {
+  const match = /^product-(\d+)$/.exec(handle);
+  return match ? (oldHandles as Record<string, string>)[match[1]] : undefined;
+}
 
 type Params = Promise<{ handle: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const product = await getProduct((await params).handle);
+  const { handle } = await params;
+  if (newHandleFor(handle)) return {};
+  const product = await getProduct(handle);
   if (!product) return { title: t.product.notFound };
   return {
     title: product.title,
@@ -21,6 +30,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function ProductPage({ params }: { params: Params }) {
   const { handle } = await params;
+  const moved = newHandleFor(handle);
+  if (moved) permanentRedirect(`/my/products/${moved}`);
   const product = await getProduct(handle);
   if (!product) notFound();
 

@@ -68,8 +68,8 @@ export default async function CartPage() {
             <span>{money(subtotal)}</span>
           </div>
 
-          <p className="notice">{t.cart.checkoutSoon}</p>
-          <Link className="btn" href="/my/quote?cart=1">{t.cart.requestQuote}</Link>{" "}
+          <Link className="btn" href="/my/checkout">{t.checkout.go}</Link>{" "}
+          <Link className="btn secondary" href="/my/quote?cart=1">{t.cart.requestQuote}</Link>{" "}
           <Link className="btn secondary" href="/my/store">{t.cart.continue}</Link>
         </>
       )}

@@ -22,25 +22,31 @@ The first uncached view of a listing page makes about 35 backend calls; results 
 (lists 5 minutes, products 1 minute). If the backend list is fixed later, `listProducts`
 can be reduced to a single call.
 
-## What is in this slice
+## What is in it
 
 - Home, store, category, collection, search and product pages, all in Malay
 - Prices on listing cards; first row of images loads straight away
 - Quote-only products: any product tagged `quote-only` in the Medusa admin shows
-  "Minta Sebut Harga" instead of a price and cannot be added to the cart (checked on the server)
+  "Minta Sebut Harga" instead of a price and cannot be added to the cart or ordered
+  (checked on the server)
 - Cart: add, change quantity, remove
-- Quote request: interim version that opens an email to info@pharmint.my with the items filled in
+- Business accounts: register, sign in, sign out, order and quote history
+- Checkout for signed-in buyers: address, shipping method, order placed with the backend's
+  manual payment provider (no card is taken; payment is by invoice)
+- Quote requests: a signed-in buyer sends the cart to `/store/quotes`; otherwise an email
+  to info@pharmint.my with the items filled in
+- Old `/my/products/product-NNNN` addresses redirect to the new ones
+  (`lib/old-product-handles.json`)
 - About, Contact and FAQ text carried over from the previous site
 - One H1 per page; page titles end in "| Pharmint" once
 
 ## Not built yet
 
-- Sign-in, registration and business accounts
-- Checkout and payment
-- Quote requests through the backend (`/store/quotes` needs a signed-in customer)
+- Password reset
+- Online card payment
 - Product reviews
 - Analytics
-- Sitemap and redirects from the old `/products/product-NNNN` addresses
+- Sitemap
 
 ## Run it
 
@@ -63,6 +69,8 @@ web addresses (CORS) does not need to change.
 
 - `lib/medusa.ts`: every call to the backend, plus price formatting and the quote-only rule
 - `lib/cart.ts`: cart actions
+- `lib/auth.ts`: register, sign in, sign out
+- `lib/checkout.ts`: place order, request quote, order and quote lists
 - `lib/strings.ts`: all interface text, in Malay
 - `app/my/...`: one folder per page
 - `components/ProductGrid.tsx`: product cards, grids, sorting and paging

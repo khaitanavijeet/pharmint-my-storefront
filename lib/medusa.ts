@@ -29,21 +29,33 @@ export type Product = {
 export type Category = { id: string; name: string; handle: string; description?: string };
 export type Collection = { id: string; title: string; handle: string };
 
-type FetchOptions = { method?: string; body?: unknown; revalidate?: number | false; cache?: RequestCache };
+type FetchOptions = { method?: string; body?: unknown; revalidate?: number | false; cache?: RequestCache; token?: string };
+
+export class MedusaError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
 
 export async function medusa<T>(path: string, opts: FetchOptions = {}): Promise<T> {
   const init: RequestInit & { next?: { revalidate?: number | false } } = {
     method: opts.method ?? "GET",
-    headers: { "x-publishable-api-key": KEY, "Content-Type": "application/json" },
+    headers: {
+      "x-publishable-api-key": KEY,
+      "Content-Type": "application/json",
+      ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}),
+    },
   };
   if (opts.body !== undefined) init.body = JSON.stringify(opts.body);
-  if (opts.cache) init.cache = opts.cache;
+  // Anything sent with a customer token is personal: never cache it.
+  if (opts.token) init.cache = "no-store";
+  else if (opts.cache) init.cache = opts.cache;
   else init.next = { revalidate: opts.revalidate ?? 60 };
 
   const res = await fetch(`${BACKEND}${path}`, init);
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new Error(`Medusa ${init.method} ${path} failed: ${res.status} ${text.slice(0, 200)}`);
+    throw new MedusaError(res.status, `Medusa ${init.method} ${path} failed: ${res.status} ${text.slice(0, 200)}`);
   }
   return (await res.json()) as T;
 }
