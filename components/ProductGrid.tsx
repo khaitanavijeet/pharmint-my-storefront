@@ -8,7 +8,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const quoteOnly = isQuoteOnly(product);
   const price = formatPrice(productPrice(product));
   return (
-    <Link href={`/my/products/${product.handle}`} className="card">
+    <Link href={`/products/${product.handle}`} className="card">
       {hasRealPhoto(product.thumbnail) ? (
         <div className="thumb">
           <Image
@@ -130,9 +130,9 @@ export function Listing({
 export function CategoryChips({ categories, active }: { categories: Category[]; active?: string }) {
   return (
     <nav className="chips cat-chips" aria-label={t.home.categories}>
-      <Link href="/my/store" className={`chip${active ? "" : " active"}`}>{t.listing.allProducts}</Link>
+      <Link href="/store" className={`chip${active ? "" : " active"}`}>{t.listing.allProducts}</Link>
       {categories.map((c) => (
-        <Link key={c.id} href={`/my/categories/${c.handle}`} className={`chip${c.handle === active ? " active" : ""}`}>
+        <Link key={c.id} href={`/categories/${c.handle}`} className={`chip${c.handle === active ? " active" : ""}`}>
           {c.name}
         </Link>
       ))}

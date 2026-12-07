@@ -87,9 +87,9 @@ function text(formData: FormData, key: string, max = 200): string {
 
 export async function placeOrder(formData: FormData): Promise<void> {
   const [customer, token, cart] = await Promise.all([getCustomer(), getToken(), getCart()]);
-  if (!customer || !token) redirect("/my/account?next=/my/checkout");
-  if (!cart || !(cart.items ?? []).length) redirect("/my/cart");
-  if (await cartHasQuoteOnly((cart.items ?? []).map((i) => i.product_handle))) redirect("/my/quote?cart=1");
+  if (!customer || !token) redirect("/account?next=/checkout");
+  if (!cart || !(cart.items ?? []).length) redirect("/cart");
+  if (await cartHasQuoteOnly((cart.items ?? []).map((i) => i.product_handle))) redirect("/quote?cart=1");
 
   const address = {
     first_name: text(formData, "first_name", 80),
@@ -105,7 +105,7 @@ export async function placeOrder(formData: FormData): Promise<void> {
   };
   const optionId = text(formData, "shipping_option", 80);
   if (!address.first_name || !address.address_1 || !address.city || !address.postal_code || !address.phone || !optionId) {
-    redirect("/my/checkout?error=missing");
+    redirect("/checkout?error=missing");
   }
 
   let orderId = "";
@@ -135,17 +135,17 @@ export async function placeOrder(formData: FormData): Promise<void> {
   } catch (e) {
     console.error("placeOrder failed", e);
   }
-  if (!orderId) redirect("/my/checkout?error=order");
+  if (!orderId) redirect("/checkout?error=order");
 
   (await cookies()).delete(CART_COOKIE);
-  revalidatePath("/my", "layout");
-  redirect(`/my/order/${orderId}?placed=1`);
+  revalidatePath("/", "layout");
+  redirect(`/order/${orderId}?placed=1`);
 }
 
 export async function requestQuote(): Promise<void> {
   const [customer, token, cart] = await Promise.all([getCustomer(), getToken(), getCart()]);
-  if (!customer || !token) redirect("/my/account?next=/my/quote?cart=1");
-  if (!cart || !(cart.items ?? []).length) redirect("/my/cart");
+  if (!customer || !token) redirect("/account?next=/quote?cart=1");
+  if (!cart || !(cart.items ?? []).length) redirect("/cart");
 
   let ok = false;
   try {
@@ -155,9 +155,9 @@ export async function requestQuote(): Promise<void> {
     console.error("requestQuote failed", e);
   }
   // If the backend refuses, fall back to the email request so the buyer is never stuck.
-  if (!ok) redirect("/my/quote?cart=1&error=quote");
+  if (!ok) redirect("/quote?cart=1&error=quote");
 
   (await cookies()).delete(CART_COOKIE);
-  revalidatePath("/my", "layout");
-  redirect("/my/account?quote=sent");
+  revalidatePath("/", "layout");
+  redirect("/account?quote=sent");
 }

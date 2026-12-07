@@ -35,7 +35,7 @@ can be reduced to a single call.
   manual payment provider (no card is taken; payment is by invoice)
 - Quote requests: a signed-in buyer sends the cart to `/store/quotes`; otherwise an email
   to info@pharmint.my with the items filled in
-- Old `/my/products/product-NNNN` addresses redirect to the new ones
+- Old `/my/products/product-NNNN` and other `/my/...` addresses redirect to the new ones
   (`lib/old-product-handles.json`)
 - About, Contact and FAQ text carried over from the previous site
 - One H1 per page; page titles end in "| Pharmint" once
@@ -53,7 +53,7 @@ can be reduced to a single call.
 1. `npm install`
 2. Copy `.env.example` to `.env.local` and set `MEDUSA_PUBLISHABLE_KEY`
    (Medusa admin > Settings > Publishable API Keys)
-3. `npm run dev`, then open http://localhost:8000/my
+3. `npm run dev`, then open http://localhost:8000
 
 ## Deploy
 
@@ -72,5 +72,5 @@ web addresses (CORS) does not need to change.
 - `lib/auth.ts`: register, sign in, sign out
 - `lib/checkout.ts`: place order, request quote, order and quote lists
 - `lib/strings.ts`: all interface text, in Malay
-- `app/my/...`: one folder per page
+- `app/(site)/...`: one folder per page
 - `components/ProductGrid.tsx`: product cards, grids, sorting and paging

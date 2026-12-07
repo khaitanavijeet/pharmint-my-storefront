@@ -59,14 +59,14 @@ function text(formData: FormData, key: string, max = 200): string {
 
 // Only allow redirects back into this site.
 function safeNext(value: string): string {
-  return /^\/my(\/[\w\-/?=&%.]*)?$/.test(value) ? value : "/my/account";
+  return /^\/(?!\/)[\w\-/?=&%.]*$/.test(value) ? value : "/account";
 }
 
 export async function login(formData: FormData): Promise<void> {
   const email = text(formData, "email").toLowerCase();
   const password = String(formData.get("password") ?? "");
   const next = safeNext(text(formData, "next", 300));
-  if (!email || !password) redirect("/my/account?error=missing");
+  if (!email || !password) redirect("/account?error=missing");
 
   let token = "";
   try {
@@ -77,11 +77,11 @@ export async function login(formData: FormData): Promise<void> {
     });
     token = res.token;
   } catch {
-    redirect("/my/account?error=login");
+    redirect("/account?error=login");
   }
   await saveToken(token);
   await claimCart(token);
-  revalidatePath("/my", "layout");
+  revalidatePath("/", "layout");
   redirect(next);
 }
 
@@ -95,8 +95,8 @@ export async function register(formData: FormData): Promise<void> {
     company_name: text(formData, "company_name", 120),
     phone: text(formData, "phone", 40),
   };
-  if (!email || !profile.first_name || !profile.company_name) redirect("/my/account?mode=register&error=missing");
-  if (password.length < 8) redirect("/my/account?mode=register&error=password");
+  if (!email || !profile.first_name || !profile.company_name) redirect("/account?mode=register&error=missing");
+  if (password.length < 8) redirect("/account?mode=register&error=password");
 
   let token = "";
   try {
@@ -114,12 +114,12 @@ export async function register(formData: FormData): Promise<void> {
     });
     token = res.token;
   } catch {
-    redirect("/my/account?mode=register&error=register");
+    redirect("/account?mode=register&error=register");
   }
   await saveToken(token);
   await claimCart(token);
-  revalidatePath("/my", "layout");
-  redirect("/my/account?welcome=1");
+  revalidatePath("/", "layout");
+  redirect("/account?welcome=1");
 }
 
 export async function logout(): Promise<void> {
@@ -127,8 +127,8 @@ export async function logout(): Promise<void> {
   jar.delete(TOKEN_COOKIE);
   // The cart belonged to the signed-in customer: start a fresh one.
   jar.delete(CART_COOKIE);
-  revalidatePath("/my", "layout");
-  redirect("/my");
+  revalidatePath("/", "layout");
+  redirect("/");
 }
 
 // Ask the backend to email a reset link. The answer is the same whether or not the
@@ -146,14 +146,14 @@ export async function requestPasswordReset(formData: FormData): Promise<void> {
       // Deliberately silent: see above.
     }
   }
-  redirect("/my/account/reset?sent=1");
+  redirect("/account/reset?sent=1");
 }
 
 export async function resetPassword(formData: FormData): Promise<void> {
   const email = text(formData, "email").toLowerCase();
   const token = text(formData, "token", 2000);
   const password = String(formData.get("password") ?? "");
-  const back = `/my/account/reset?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
+  const back = `/account/reset?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
   if (password.length < 8) redirect(`${back}&error=password`);
 
   let ok = false;
@@ -163,5 +163,5 @@ export async function resetPassword(formData: FormData): Promise<void> {
   } catch {
     ok = false;
   }
-  redirect(ok ? "/my/account?reset=1" : `${back}&error=reset`);
+  redirect(ok ? "/account?reset=1" : `${back}&error=reset`);
 }

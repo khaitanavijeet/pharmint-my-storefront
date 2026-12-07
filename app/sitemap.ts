@@ -11,14 +11,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     listCollections().catch(() => []),
   ]);
   const paths = [
-    "/my",
-    "/my/store",
-    "/my/about",
-    "/my/contact",
-    "/my/faq",
-    ...categories.map((c) => `/my/categories/${c.handle}`),
-    ...collections.map((c) => `/my/collections/${c.handle}`),
-    ...handles.map((h) => `/my/products/${h}`),
+    "/",
+    "/store",
+    "/about",
+    "/contact",
+    "/faq",
+    ...categories.map((c) => `/categories/${c.handle}`),
+    ...collections.map((c) => `/collections/${c.handle}`),
+    ...handles.map((h) => `/products/${h}`),
   ];
   return paths.map((p) => ({ url: `${base}${p}` }));
 }

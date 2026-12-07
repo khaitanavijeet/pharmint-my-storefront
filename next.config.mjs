@@ -10,7 +10,11 @@ const nextConfig = {
     ],
   },
   async redirects() {
-    return [{ source: "/", destination: "/my", permanent: false }];
+    // The previous site put every page under /my. Keep those addresses working.
+    return [
+      { source: "/my", destination: "/", permanent: true },
+      { source: "/my/:path*", destination: "/:path*", permanent: true },
+    ];
   },
 };
 

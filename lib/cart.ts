@@ -65,8 +65,8 @@ export async function addToCart(formData: FormData): Promise<void> {
   // Look the product up again on the server: the form values are not trusted.
   const product = await getProduct(handle);
   const variant = product?.variants?.[0];
-  if (!product || !variant) redirect("/my/store");
-  if (isQuoteOnly(product)) redirect(`/my/quote?product=${encodeURIComponent(product.handle)}`);
+  if (!product || !variant) redirect("/store");
+  if (isQuoteOnly(product)) redirect(`/quote?product=${encodeURIComponent(product.handle)}`);
 
   const add = async (cartId: string) =>
     medusa(`/store/carts/${cartId}/line-items`, {
@@ -80,8 +80,8 @@ export async function addToCart(formData: FormData): Promise<void> {
     // The stored cart could not take the item (for example it was already ordered): start a new one.
     await add(await ensureCart(true));
   }
-  revalidatePath("/my", "layout");
-  redirect("/my/cart");
+  revalidatePath("/", "layout");
+  redirect("/cart");
 }
 
 export async function updateItem(formData: FormData): Promise<void> {
@@ -94,7 +94,7 @@ export async function updateItem(formData: FormData): Promise<void> {
     body: { quantity },
     cache: "no-store",
   });
-  revalidatePath("/my", "layout");
+  revalidatePath("/", "layout");
 }
 
 export async function removeItem(formData: FormData): Promise<void> {
@@ -102,5 +102,5 @@ export async function removeItem(formData: FormData): Promise<void> {
   const lineId = String(formData.get("line_id") ?? "");
   if (!id || !lineId) return;
   await medusa(`/store/carts/${id}/line-items/${lineId}`, { method: "DELETE", cache: "no-store" });
-  revalidatePath("/my", "layout");
+  revalidatePath("/", "layout");
 }
