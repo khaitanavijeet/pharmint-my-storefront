@@ -3,6 +3,7 @@ import Link from "next/link";
 import { formatPrice, getCollection, isQuoteOnly, listCategories, listProducts, productPrice } from "@/lib/medusa";
 import { ProductGrid } from "@/components/ProductGrid";
 import { t } from "@/lib/strings";
+import { DoseArt, hasRealPhoto } from "@/components/DoseArt";
 
 const DOSE_FORMS: { label: string; q: string }[] = [
   { label: "Tablet", q: "tablet" },
@@ -35,7 +36,11 @@ export default async function HomePage() {
   const best = bestSellers
     ? await listProducts({ collectionId: bestSellers.id, limit: 8 })
     : { products: [], count: 0 };
-  const featured = best.products.find((p) => !isQuoteOnly(p)) ?? best.products[0];
+  // Prefer a best seller that has its own photo and a visible price.
+  const featured =
+    best.products.find((p) => !isQuoteOnly(p) && hasRealPhoto(p.thumbnail)) ??
+    best.products.find((p) => hasRealPhoto(p.thumbnail)) ??
+    best.products[0];
   const featuredPrice = featured ? formatPrice(productPrice(featured)) : "";
 
   return (
@@ -61,9 +66,11 @@ export default async function HomePage() {
         <div className="hero-cards">
           {featured ? (
             <Link href={`/my/products/${featured.handle}`} className="panel feature">
-              {featured.thumbnail ? (
+              {hasRealPhoto(featured.thumbnail) ? (
                 <Image src={featured.thumbnail} alt="" width={160} height={160} priority sizes="120px" />
-              ) : null}
+              ) : (
+                <DoseArt title={featured.title} compact />
+              )}
               <div>
                 <p className="eyebrow">Terlaris</p>
                 <p className="strong">{featured.title}</p>

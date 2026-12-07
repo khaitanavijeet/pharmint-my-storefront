@@ -7,6 +7,7 @@ import { addToCart } from "@/lib/cart";
 import { ProductGrid } from "@/components/ProductGrid";
 import { t } from "@/lib/strings";
 import oldHandles from "@/lib/old-product-handles.json";
+import { DoseArt, hasRealPhoto } from "@/components/DoseArt";
 
 // The previous site used addresses like /products/product-1739201. Send those to the new address.
 function newHandleFor(handle: string): string | undefined {
@@ -52,9 +53,15 @@ export default async function ProductPage({ params }: { params: Params }) {
         <span className="here">{product.title}</span>
       </nav>
       <div className="product">
-        <div className="media">
-          {image ? <Image src={image} alt={product.title} width={800} height={800} priority sizes="(max-width: 760px) 100vw, 560px" /> : null}
-        </div>
+        {hasRealPhoto(image) ? (
+          <div className="media">
+            <Image src={image} alt={product.title} width={800} height={800} priority sizes="(max-width: 760px) 100vw, 560px" />
+          </div>
+        ) : (
+          <div className="media art">
+            <DoseArt title={product.title} />
+          </div>
+        )}
 
         <div>
           {product.collection ? (

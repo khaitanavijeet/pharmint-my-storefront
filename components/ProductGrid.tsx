@@ -2,24 +2,29 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatPrice, isQuoteOnly, productPrice, PAGE_SIZE, type Category, type Product } from "@/lib/medusa";
 import { t } from "@/lib/strings";
+import { DoseArt, hasRealPhoto } from "@/components/DoseArt";
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const quoteOnly = isQuoteOnly(product);
   const price = formatPrice(productPrice(product));
   return (
     <Link href={`/my/products/${product.handle}`} className="card">
-      <div className="thumb">
-        {product.thumbnail ? (
+      {hasRealPhoto(product.thumbnail) ? (
+        <div className="thumb">
           <Image
             src={product.thumbnail}
             alt={product.title}
             width={400}
-            height={400}
-            sizes="(max-width: 760px) 50vw, 240px"
+            height={300}
+            sizes="(max-width: 760px) 50vw, 260px"
             priority={priority}
           />
-        ) : null}
-      </div>
+        </div>
+      ) : (
+        <div className="thumb art">
+          <DoseArt title={product.title} />
+        </div>
+      )}
       <div className="body">
         {product.categories?.[0] ? <div className="kicker">{product.categories[0].name}</div> : null}
         <div className="title">{product.title}</div>
