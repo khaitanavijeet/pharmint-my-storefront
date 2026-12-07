@@ -7,7 +7,7 @@ import { t } from "@/lib/strings";
 
 export const metadata: Metadata = { title: t.nav.account, robots: { index: false } };
 
-type Search = Promise<{ mode?: string; error?: string; next?: string; welcome?: string; quote?: string }>;
+type Search = Promise<{ mode?: string; error?: string; next?: string; welcome?: string; quote?: string; reset?: string }>;
 
 function formatDate(value?: string): string {
   if (!value) return "";
@@ -30,6 +30,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
       <div className="form-page">
         <h1>{registering ? a.register : a.signIn}</h1>
         {error ? <p className="notice" role="alert">{error}</p> : null}
+        {sp.reset ? <p className="notice">{a.resetDone}</p> : null}
 
         {registering ? (
           <form action={register} className="form">
@@ -52,6 +53,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
             <label>{a.email}<input name="email" type="email" required autoComplete="email" /></label>
             <label>{a.password}<input name="password" type="password" required autoComplete="current-password" /></label>
             <button type="submit">{a.signIn}</button>
+            <p className="muted"><Link href="/my/account/reset">{a.forgot}</Link></p>
             <p className="muted">{a.noAccount} <Link href="/my/account?mode=register">{a.register}</Link></p>
           </form>
         )}

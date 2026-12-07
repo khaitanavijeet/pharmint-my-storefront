@@ -220,3 +220,8 @@ export function formatPrice(price: Price): string {
     currencyDisplay: "code",
   }).format(price.calculated_amount);
 }
+
+// Every product address, without prices: used by the sitemap.
+export async function listAllHandles(): Promise<string[]> {
+  return (await listAll({})).map((p) => p.handle);
+}

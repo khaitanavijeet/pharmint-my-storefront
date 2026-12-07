@@ -130,3 +130,38 @@ export async function logout(): Promise<void> {
   revalidatePath("/my", "layout");
   redirect("/my");
 }
+
+// Ask the backend to email a reset link. The answer is the same whether or not the
+// address has an account, so the form cannot be used to find out who is registered.
+export async function requestPasswordReset(formData: FormData): Promise<void> {
+  const email = text(formData, "email").toLowerCase();
+  if (email) {
+    try {
+      await medusa("/auth/customer/emailpass/reset-password", {
+        method: "POST",
+        body: { identifier: email },
+        cache: "no-store",
+      });
+    } catch {
+      // Deliberately silent: see above.
+    }
+  }
+  redirect("/my/account/reset?sent=1");
+}
+
+export async function resetPassword(formData: FormData): Promise<void> {
+  const email = text(formData, "email").toLowerCase();
+  const token = text(formData, "token", 2000);
+  const password = String(formData.get("password") ?? "");
+  const back = `/my/account/reset?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`;
+  if (password.length < 8) redirect(`${back}&error=password`);
+
+  let ok = false;
+  try {
+    await medusa("/auth/customer/emailpass/update", { method: "POST", token, body: { email, password } });
+    ok = true;
+  } catch {
+    ok = false;
+  }
+  redirect(ok ? "/my/account?reset=1" : `${back}&error=reset`);
+}
