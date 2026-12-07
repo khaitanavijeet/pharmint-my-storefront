@@ -14,6 +14,10 @@ function formatDate(value?: string): string {
   return new Intl.DateTimeFormat("ms-MY", { dateStyle: "medium" }).format(new Date(value));
 }
 
+function status(value?: string): string {
+  return value ? (t.account.statuses[value] ?? value.replace(/_/g, " ")) : "";
+}
+
 export default async function AccountPage({ searchParams }: { searchParams: Search }) {
   const sp = await searchParams;
   const customer = await getCustomer();
@@ -90,7 +94,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
                 <tr key={o.id}>
                   <td><Link href={`/my/order/${o.id}`}>#{o.display_id ?? o.id.slice(-6)}</Link></td>
                   <td>{formatDate(o.created_at)}</td>
-                  <td>{o.fulfillment_status ?? o.status ?? ""}</td>
+                  <td>{status(o.fulfillment_status ?? o.status)}</td>
                   <td className="num">{formatPrice({ calculated_amount: o.total ?? 0, currency_code: o.currency_code })}</td>
                 </tr>
               ))}
@@ -113,7 +117,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
                 <tr key={q.id}>
                   <td>#{q.draft_order?.display_id ?? q.id.slice(-6)}</td>
                   <td>{formatDate(q.created_at)}</td>
-                  <td>{q.status ?? ""}</td>
+                  <td>{status(q.status)}</td>
                 </tr>
               ))}
             </tbody>
