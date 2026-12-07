@@ -1,0 +1,96 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { formatPrice, getProduct, isQuoteOnly, listProducts, productPrice } from "@/lib/medusa";
+import { addToCart } from "@/lib/cart";
+import { ProductGrid } from "@/components/ProductGrid";
+import { t } from "@/lib/strings";
+
+type Params = Promise<{ handle: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const product = await getProduct((await params).handle);
+  if (!product) return { title: t.product.notFound };
+  return {
+    title: product.title,
+    description: product.description ?? undefined,
+    alternates: { canonical: `/my/products/${product.handle}` },
+  };
+}
+
+export default async function ProductPage({ params }: { params: Params }) {
+  const { handle } = await params;
+  const product = await getProduct(handle);
+  if (!product) notFound();
+
+  const quoteOnly = isQuoteOnly(product);
+  const price = formatPrice(productPrice(product));
+  const image = product.images?.[0]?.url ?? product.thumbnail;
+  const category = product.categories?.[0];
+  const related = category
+    ? (await listProducts({ categoryId: category.id, limit: 5 })).products.filter((p) => p.id !== product.id).slice(0, 4)
+    : [];
+
+  return (
+    <>
+      <div className="product">
+        <div className="media">
+          {image ? <Image src={image} alt={product.title} width={800} height={800} priority sizes="(max-width: 760px) 100vw, 560px" /> : null}
+        </div>
+
+        <div>
+          {product.collection ? (
+            <p className="eyebrow">
+              <Link href={`/my/collections/${product.collection.handle}`}>{product.collection.title}</Link>
+            </p>
+          ) : null}
+          {/* The product name is the page's single H1. */}
+          <h1>{product.title}</h1>
+          {product.description ? <p className="muted">{product.description}</p> : null}
+
+          <div className="buy">
+            {quoteOnly ? (
+              <>
+                <p className="notice">{t.product.quoteOnlyNote}</p>
+                <Link className="btn" href={`/my/quote?product=${encodeURIComponent(product.handle)}`}>
+                  {t.product.requestQuote}
+                </Link>
+              </>
+            ) : (
+              <>
+                <div className="price">
+                  {price || t.product.priceOnRequest} {price ? <span className="muted" style={{ fontSize: 14 }}>{t.product.each}</span> : null}
+                </div>
+                <form action={addToCart}>
+                  <input type="hidden" name="handle" value={product.handle} />
+                  <label className="qty">
+                    <span>{t.product.quantity}</span>
+                    <input type="number" name="quantity" min={1} max={9999} defaultValue={1} />
+                  </label>
+                  <button type="submit">{t.product.addToCart}</button>{" "}
+                  <Link className="btn secondary" href={`/my/quote?product=${encodeURIComponent(product.handle)}`}>
+                    {t.product.requestQuote}
+                  </Link>
+                </form>
+              </>
+            )}
+          </div>
+
+          {category ? (
+            <p className="muted" style={{ marginTop: 16 }}>
+              {t.product.category}: <Link href={`/my/categories/${category.handle}`}>{category.name}</Link>
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      {related.length ? (
+        <section className="section">
+          <h2>{t.product.related}</h2>
+          <ProductGrid products={related} />
+        </section>
+      ) : null}
+    </>
+  );
+}
