@@ -45,6 +45,12 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   return (
     <>
+      <nav className="crumbs" aria-label="Laluan">
+        <Link href="/my/store">{t.nav.store}</Link>
+        {category ? <><span aria-hidden="true">/</span><Link href={`/my/categories/${category.handle}`}>{category.name}</Link></> : null}
+        <span aria-hidden="true">/</span>
+        <span className="here">{product.title}</span>
+      </nav>
       <div className="product">
         <div className="media">
           {image ? <Image src={image} alt={product.title} width={800} height={800} priority sizes="(max-width: 760px) 100vw, 560px" /> : null}
@@ -88,11 +94,22 @@ export default async function ProductPage({ params }: { params: Params }) {
             )}
           </div>
 
-          {category ? (
-            <p className="muted" style={{ marginTop: 16 }}>
-              {t.product.category}: <Link href={`/my/categories/${category.handle}`}>{category.name}</Link>
-            </p>
-          ) : null}
+          <dl className="facts">
+            {category ? (
+              <div className="panel">
+                <dt>{t.product.category}</dt>
+                <dd><Link href={`/my/categories/${category.handle}`}>{category.name}</Link></dd>
+              </div>
+            ) : null}
+            <div className="panel">
+              <dt>Penghantaran</dt>
+              <dd>Ke seluruh Malaysia. Standard 3-5 hari bekerja, Ekspres 1-2 hari bekerja.</dd>
+            </div>
+            <div className="panel">
+              <dt>Dokumen produk</dt>
+              <dd>Sijil analisis dan helaian data keselamatan tersedia atas permintaan.</dd>
+            </div>
+          </dl>
         </div>
       </div>
 

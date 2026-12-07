@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatPrice, isQuoteOnly, productPrice, PAGE_SIZE, type Product } from "@/lib/medusa";
+import { formatPrice, isQuoteOnly, productPrice, PAGE_SIZE, type Category, type Product } from "@/lib/medusa";
 import { t } from "@/lib/strings";
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
@@ -21,12 +21,16 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         ) : null}
       </div>
       <div className="body">
+        {product.categories?.[0] ? <div className="kicker">{product.categories[0].name}</div> : null}
         <div className="title">{product.title}</div>
-        {quoteOnly ? (
-          <div className="quote">{t.product.requestQuote}</div>
-        ) : (
-          <div className="price">{price || t.product.priceOnRequest}</div>
-        )}
+        <div className="foot">
+          {quoteOnly ? (
+            <span className="quote">{t.product.requestQuote}</span>
+          ) : (
+            <span className="price">{price || t.product.priceOnRequest}</span>
+          )}
+          <span className="arrow" aria-hidden="true">→</span>
+        </div>
       </div>
     </Link>
   );
@@ -115,5 +119,28 @@ export function Listing({
         </nav>
       ) : null}
     </>
+  );
+}
+
+export function CategoryChips({ categories, active }: { categories: Category[]; active?: string }) {
+  return (
+    <nav className="chips cat-chips" aria-label={t.home.categories}>
+      <Link href="/my/store" className={`chip${active ? "" : " active"}`}>{t.listing.allProducts}</Link>
+      {categories.map((c) => (
+        <Link key={c.id} href={`/my/categories/${c.handle}`} className={`chip${c.handle === active ? " active" : ""}`}>
+          {c.name}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export function PageHead({ eyebrow, title, sub }: { eyebrow?: string; title: string; sub?: string }) {
+  return (
+    <header className="page-head">
+      {eyebrow ? <p className="eyebrow line">{eyebrow}</p> : null}
+      <h1>{title}</h1>
+      {sub ? <p className="muted">{sub}</p> : null}
+    </header>
   );
 }

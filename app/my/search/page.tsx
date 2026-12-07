@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { listProducts } from "@/lib/medusa";
-import { Listing, sortOrder } from "@/components/ProductGrid";
+import { Listing, PageHead, sortOrder } from "@/components/ProductGrid";
 import { t } from "@/lib/strings";
 
 export const metadata: Metadata = { title: t.listing.searchResults, robots: { index: false } };
@@ -15,7 +15,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
   const { products, count } = q ? await listProducts({ q, page, order }) : { products: [], count: 0 };
   return (
     <>
-      <h1>{t.listing.searchResults}</h1>
+      <PageHead eyebrow={t.nav.search} title={t.listing.searchResults} />
       <Listing basePath="/my/search" products={products} count={count} page={page} order={order} q={q} />
     </>
   );

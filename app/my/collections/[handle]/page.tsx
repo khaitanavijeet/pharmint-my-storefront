@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCollection, listProducts } from "@/lib/medusa";
-import { Listing, sortOrder } from "@/components/ProductGrid";
+import { Listing, PageHead, sortOrder } from "@/components/ProductGrid";
 
 type Params = Promise<{ handle: string }>;
 type Search = Promise<{ page?: string; order?: string }>;
@@ -21,7 +21,7 @@ export default async function CollectionPage({ params, searchParams }: { params:
   const { products, count } = await listProducts({ collectionId: collection.id, page, order });
   return (
     <>
-      <h1>{collection.title}</h1>
+      <PageHead eyebrow="Koleksi" title={collection.title} />
       <Listing basePath={`/my/collections/${collection.handle}`} products={products} count={count} page={page} order={order} />
     </>
   );
